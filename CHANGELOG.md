@@ -7,6 +7,14 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 
 ## [Unreleased] (op `dev`)
 
+## [2.6.0] – 2026-11-28
+
+### Nieuw (admin)
+- **Edit Season**: 🗑-knop per race. Eerst een bevestiging in de tabel; heeft de race uitslagen, dan staat het aantal erbij en gaan uitslagen en snelste ronde mee (knop "Delete race + results"). Een nieuwe, nog niet opgeslagen rij wordt alleen uit de tabel gehaald.
+
+### Opgelost (admin)
+- **Add Season** kon twee keer worden opgeslagen (dubbele kalender, bv. seizoen 32 tier 1). De knop is nu uitgeschakeld tijdens het opslaan ("Adding…"), de hele kalender gaat in één verzoek naar de API (die weigert als het seizoen + de divisie al races heeft), en na succes wordt het formulier leeggemaakt.
+
 ## [2.5.0] – 2026-11-28
 
 ### Nieuw (admin)

@@ -45,6 +45,8 @@ function EditSeasonPage() {
 
   // UI state
   const [saving, setSaving] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(null); // row index waiting for "are you sure?"
+  const [deleting, setDeleting] = useState(false);
 
   // ----- Auth guard -----
   useEffect(() => {
@@ -139,9 +141,11 @@ function EditSeasonPage() {
           : "",
         // ensure trackId is a number for consistent payloads
         TrackId: r.Track?.Id ?? r.TrackId ?? "",
+        ResultCount: Number(r.ResultCount) || 0, // from the API, used for the delete warning
       }));
     setRows(filtered);
     setOriginalRows(filtered);
+    setConfirmDelete(null);
   }, [allRacesForSeason, selectedDivision]);
 
   // ----- Load tracks (once) -----
@@ -198,6 +202,7 @@ function EditSeasonPage() {
 
   // Insert a blank row after index i
   const addRowAfter = (i) => {
+    setConfirmDelete(null);
     setRows((prev) => {
       const copy = [...prev];
       const afterRound = copy[i]?.Round ?? copy.length;
@@ -208,6 +213,7 @@ function EditSeasonPage() {
 
   // Append at the end
   const addRowAtEnd = () => {
+    setConfirmDelete(null);
     setRows((prev) => {
       const afterRound = prev[prev.length - 1]?.Round ?? 0;
       const copy = [...prev, makeBlankRow(afterRound)];
@@ -340,6 +346,42 @@ function EditSeasonPage() {
 
   const revertChanges = () => setRows(originalRows);
 
+  // Delete a race. New (unsaved) rows are just removed from the table; saved races are deleted
+  // in the database, together with their results and fastest lap when there are any.
+  const deleteRow = async (idx) => {
+    const row = rows[idx];
+    if (!row) return;
+    if (!row.Id) {
+      setRows((prev) => prev.filter((_, i) => i !== idx));
+      setConfirmDelete(null);
+      return;
+    }
+
+    setDeleting(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/race/${row.Id}${row.ResultCount ? "?withResults=1" : ""}`, {
+        method: "DELETE",
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        notify(json.message || `Deleting the race failed (HTTP ${res.status})`);
+        return;
+      }
+      // Remove it everywhere so the table and change detection stay in sync.
+      setRows((prev) => prev.filter((_, i) => i !== idx));
+      setOriginalRows((prev) => prev.filter((r) => r.Id !== row.Id));
+      setAllRacesForSeason((prev) => prev.filter((r) => r.Id !== row.Id));
+      notify(json.message || "Race deleted.", "success");
+    } catch (err) {
+      console.error("Delete race failed:", err);
+      notify("Deleting the race failed (network error)");
+    } finally {
+      setDeleting(false);
+      setConfirmDelete(null);
+    }
+  };
+
   // ----- UI -----
   return (
     <div className="add-season-page">
@@ -430,6 +472,7 @@ function EditSeasonPage() {
                 <th>Sprint</th>
                 <th>Race Date</th>
                 <th>YouTube</th>
+                <th aria-label="Delete"></th>
               </tr>
             </thead>
             <tbody>
@@ -509,11 +552,54 @@ function EditSeasonPage() {
                           onChange={(e) => updateCell(idx, "YoutubeLink", e.target.value)}
                         />
                       </td>
+                      <td className="ss-delete-cell">
+                        <button
+                          type="button"
+                          className="ss-delete-btn"
+                          onClick={() => setConfirmDelete(confirmDelete === idx ? null : idx)}
+                          disabled={saving || deleting}
+                          title="Delete this race"
+                          aria-label={`Delete round ${r.Round}`}
+                        >
+                          🗑
+                        </button>
+                      </td>
                     </tr>
+
+                    {confirmDelete === idx && (
+                      <tr className="ss-confirm-row">
+                        <td colSpan={6}>
+                          <span>
+                            {r.Id ? (
+                              <>
+                                Delete <strong>round {r.Round}{r.Sprint === "Yes" ? " (sprint)" : ""}</strong>
+                                {tracks.find((t) => t.Id === Number(r.TrackId)) ? ` · ${tracks.find((t) => t.Id === Number(r.TrackId)).Name}` : ""}?{" "}
+                                {r.ResultCount > 0 ? (
+                                  <strong className="ss-danger-text">
+                                    This race has {r.ResultCount} result{r.ResultCount === 1 ? "" : "s"}; they will be deleted too.
+                                  </strong>
+                                ) : (
+                                  "It has no results."
+                                )}{" "}
+                                This cannot be undone.
+                              </>
+                            ) : (
+                              <>Remove this new (unsaved) race from the table?</>
+                            )}
+                          </span>
+                          <button type="button" className="ss-delete-confirm" onClick={() => deleteRow(idx)} disabled={deleting}>
+                            {deleting ? "Deleting…" : r.ResultCount > 0 ? "Delete race + results" : "Delete race"}
+                          </button>
+                          <button type="button" className="button ghost" onClick={() => setConfirmDelete(null)} disabled={deleting}>
+                            Cancel
+                          </button>
+                        </td>
+                      </tr>
+                    )}
 
                     {/* Inline add divider (appears on hover) */}
                     <tr className="add-divider">
-                      <td colSpan={5}>
+                      <td colSpan={6}>
                         <button
                           type="button"
                           className="add-btn"
@@ -530,7 +616,7 @@ function EditSeasonPage() {
 
               {/* Bottom add button */}
               <tr className="add-bottom">
-                <td colSpan={5}>
+                <td colSpan={6}>
                   <button type="button" className="button" onClick={addRowAtEnd}>
                     + Add race
                   </button>
@@ -539,7 +625,7 @@ function EditSeasonPage() {
 
               {!rows.length && (
                 <tr>
-                  <td colSpan={5} className="ss-muted ss-empty">
+                  <td colSpan={6} className="ss-muted ss-empty">
                     No races found for this selection.
                   </td>
                 </tr>
