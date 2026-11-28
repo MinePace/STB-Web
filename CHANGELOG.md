@@ -7,6 +7,11 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 
 ## [Unreleased] (op `dev`)
 
+## [2.6.1] – 2026-11-28
+
+### Nieuw
+- Teams **Audi** (lichtrood) en **Cadillac** (wit): kleur in `src/teams.js`, logo's in `public/team-logos/` (transparante PNG). Teams zelf staan in de database (Id 51 en 50, live en test).
+
 ## [2.6.0] – 2026-11-28
 
 ### Nieuw (admin)

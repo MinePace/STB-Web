@@ -19,8 +19,8 @@ export const TEAM_COLORS = {
   "RB": "rgb(0, 44, 238)",
   "KICK": "rgb(25, 225, 52)",
   "Racing Bulls": "rgba(246, 253, 255, 1)",
-  "Audi": "",
-  "Cadillac": "",
+  "Audi": "rgb(255, 92, 92)",      // light red
+  "Cadillac": "rgb(255, 255, 255)", // white
 };
 
 export const teamColor = (name) => TEAM_COLORS[String(name || "").trim()] || "var(--muted-fg)";
