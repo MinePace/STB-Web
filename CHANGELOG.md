@@ -8,7 +8,7 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 ## [Unreleased] (op `dev`)
 
 ### Nieuw
-- Teams **Audi** (lichtrood) en **Cadillac** (wit): kleur in `src/teams.js`. Teams zelf staan in de database (Id 51 en 50, live en test).
+- Teams **Audi** (lichtrood) en **Cadillac** (wit): kleur in `src/teams.js`, logo's in `public/team-logos/` (transparante PNG). Teams zelf staan in de database (Id 51 en 50, live en test).
 
 ### Veranderd (admin)
 - Racepagina **📸 Screenshot + post to Discord** en kampioenschap **Download + post to Discord**: de afbeelding gaat naar de API, die hem opslaat én zelf in het Discord-kanaal van de tier zet (opnieuw uploaden van dezelfde ronde werkt het bericht bij). Na afloop staat naast de knop of het gelukt is. De website roept de bot niet meer aan op `localhost:3000`, dus het werkt zonder dat de bot op een eigen computer draait.
