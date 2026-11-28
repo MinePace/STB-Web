@@ -1,9 +1,20 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { jwtDecode } from "jwt-decode";
 import "./AddSeasonPage.css";
 import "@/Components/Links.css";
 import { API_BASE } from "@/config";
+
+const blankRounds = (count = 10) =>
+  Array.from({ length: count }, (_, i) => ({
+    round: i + 1,
+    trackId: "",
+    sprintWeekend: false,
+    raceDate: "",
+    raceYoutube: "",
+    sprintDate: "",
+    sprintYoutube: "",
+  }));
 
 function AddSeasonPage() {
   const navigate = useNavigate();
@@ -39,17 +50,12 @@ function AddSeasonPage() {
 
   const [tracks, setTracks] = useState([]);
 
-  const [rounds, setRounds] = useState(() =>
-    Array.from({ length: 10 }, (_, i) => ({
-      round: i + 1,
-      trackId: "",
-      sprintWeekend: false,
-      raceDate: "",
-      raceYoutube: "",
-      sprintDate: "",
-      sprintYoutube: "",
-    }))
-  );
+  const [rounds, setRounds] = useState(() => blankRounds());
+
+  // Saving guard: the button is disabled while saving, and the ref blocks a second
+  // submit even before React has re-rendered (fast double click).
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
 
   // NEW — modal state
   const [showDateModal, setShowDateModal] = useState(false);
@@ -325,25 +331,44 @@ function AddSeasonPage() {
       }
     }
 
-    for (const p of payloads) {
-      const res = await fetch(`${API_BASE}/api/race`, {
+    if (savingRef.current) return;
+    savingRef.current = true;
+    setIsSaving(true);
+    try {
+      // One request for the whole calendar: the API refuses it when this season + division
+      // already has races, and adds either all races or none.
+      const res = await fetch(`${API_BASE}/api/race/calendar`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(p),
+        body: JSON.stringify({
+          Game: header.game,
+          Season: header.season,
+          Division: header.division,
+          races: payloads.map(({ Round, Sprint, TrackId, YoutubeLink, Date }) => ({ Round, Sprint, TrackId, YoutubeLink, Date })),
+        }),
       });
+      const json = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        const err = await res.json();
-        console.error("Failed payload:", p);
-        notify(err.message || "Adding a race failed");
+        notify(json.message || "Adding the season failed");
         return;
       }
-    }
 
-    notify("Season added!", "success");
+      // Done: clear the form so the same calendar can't be added again by accident.
+      setHeader({ game: "", season: "", division: "" });
+      setRounds(blankRounds());
+      setImportSeason("");
+      notify(json.message || "Season added!", "success");
+    } catch (err) {
+      console.error("Add season failed:", err);
+      notify("Adding the season failed (network error)");
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -484,7 +509,9 @@ function AddSeasonPage() {
         </div>
 
         <div className="actions">
-          <button type="submit" className="submit-button">Add Season</button>
+          <button type="submit" className="submit-button" disabled={isSaving}>
+            {isSaving ? "Adding…" : "Add Season"}
+          </button>
         </div>
       </form>
     </div>
