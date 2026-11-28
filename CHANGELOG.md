@@ -7,18 +7,20 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 
 ## [Unreleased] (op `dev`)
 
-### Nieuw (admin)
-- **Edit Season**: 🗑-knop per race. Eerst een bevestiging in de tabel; heeft de race uitslagen, dan staat het aantal erbij en gaan uitslagen en snelste ronde mee (knop "Delete race + results"). Een nieuwe, nog niet opgeslagen rij wordt alleen uit de tabel gehaald.
-
-### Opgelost (admin)
-- **Add Season** kon twee keer worden opgeslagen (dubbele kalender, bv. seizoen 32 tier 1). De knop is nu uitgeschakeld tijdens het opslaan ("Adding…"), de hele kalender gaat in één verzoek naar de API (die weigert als het seizoen + de divisie al races heeft), en na succes wordt het formulier leeggemaakt.
-
 ### Veranderd (admin)
 - Racepagina **📸 Screenshot + post to Discord** en kampioenschap **Download + post to Discord**: de afbeelding gaat naar de API, die hem opslaat én zelf in het Discord-kanaal van de tier zet (opnieuw uploaden van dezelfde ronde werkt het bericht bij). Na afloop staat naast de knop of het gelukt is. De website roept de bot niet meer aan op `localhost:3000`, dus het werkt zonder dat de bot op een eigen computer draait.
 - Niet-admins downloaden alleen de afbeelding (er wordt niets meer geüpload).
 
 ### Opgelost
 - Teamlogo's werden in de uitslag-screenshot platgedrukt tot een vierkantje (html2canvas negeert `object-fit`). Het logo staat nu in een vast vakje en houdt zijn eigen verhoudingen.
+
+## [2.6.0] – 2026-11-28
+
+### Nieuw (admin)
+- **Edit Season**: 🗑-knop per race. Eerst een bevestiging in de tabel; heeft de race uitslagen, dan staat het aantal erbij en gaan uitslagen en snelste ronde mee (knop "Delete race + results"). Een nieuwe, nog niet opgeslagen rij wordt alleen uit de tabel gehaald.
+
+### Opgelost (admin)
+- **Add Season** kon twee keer worden opgeslagen (dubbele kalender, bv. seizoen 32 tier 1). De knop is nu uitgeschakeld tijdens het opslaan ("Adding…"), de hele kalender gaat in één verzoek naar de API (die weigert als het seizoen + de divisie al races heeft), en na succes wordt het formulier leeggemaakt.
 
 ## [2.5.0] – 2026-11-28
 
