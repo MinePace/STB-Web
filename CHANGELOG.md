@@ -19,6 +19,13 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 
 ## [2.6.0] – 2026-11-28
 
+## [2.6.1] – 2026-11-28
+
+### Nieuw
+- Teams **Audi** (lichtrood) en **Cadillac** (wit): kleur in `src/teams.js`, logo's in `public/team-logos/` (transparante PNG). Teams zelf staan in de database (Id 51 en 50, live en test).
+
+## [2.6.0] – 2026-11-28
+
 ### Nieuw (admin)
 - **Edit Season**: 🗑-knop per race. Eerst een bevestiging in de tabel; heeft de race uitslagen, dan staat het aantal erbij en gaan uitslagen en snelste ronde mee (knop "Delete race + results"). Een nieuwe, nog niet opgeslagen rij wordt alleen uit de tabel gehaald.
 
