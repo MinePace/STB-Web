@@ -7,6 +7,11 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 
 ## [Unreleased] (op `dev`)
 
+## [2.7.1] – 2026-11-30
+
+### Opgelost (admin)
+- **Add Results heeft 22 rijen** in plaats van 20 (lobby's tot 22 coureurs sinds seizoen 31). Ook rij 21 en 22 van een screenshot worden nu ingevuld; lege rijen worden bij opslaan overgeslagen.
+
 ## [2.7.0] – 2026-11-30
 
 ### Verbeterd (admin: screenshot uitlezen)

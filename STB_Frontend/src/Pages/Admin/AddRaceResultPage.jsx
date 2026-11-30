@@ -6,6 +6,8 @@ import "@/Components/Links.css";
 import ScreenshotAssist from "./ScreenshotAssist";
 import { API_BASE } from "@/config";
 
+const MAX_DRIVERS = 22; // rows in the results table
+
 // Points Table for Main and Sprint Races
 const MAIN_RACE_POINTS = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
 const SPRINT_RACE_POINTS = [8, 7, 6, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -179,11 +181,12 @@ export default function AddRaceResults() {
   }, [teams]);
 
   // ---------- Helpers ----------
+  // Lobbies have up to 22 drivers (since season 31). Empty rows are skipped when saving.
   const initResultsForRace = (race, setFn) => {
     const table = isSprint(race) ? SPRINT_RACE_POINTS : MAIN_RACE_POINTS;
     setAutoFilled({});
     setFn(
-      Array.from({ length: 20 }, (_, i) => ({
+      Array.from({ length: MAX_DRIVERS }, (_, i) => ({
         position: i + 1,
         driver: "",
         team: "",
