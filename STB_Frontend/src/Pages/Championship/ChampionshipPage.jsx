@@ -812,6 +812,7 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
         <table className="standings-table" style={{ "--race-count": rounds.length }}>
           <colgroup>
             <col className="col-pos" />
+            <col className="col-chg" />
             <col className="col-driver" />
             {rounds.map((r) => (
               <col key={r} className="col-race" />
@@ -821,7 +822,7 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
 
           <thead>
             <tr className="st-h1">
-              <th rowSpan={2} colSpan={2} className="st-left st-corner">STB Championship</th>
+              <th rowSpan={2} colSpan={3} className="st-left st-corner">STB Championship</th>
               <th colSpan={rounds.length}>Season {season}</th>
               <th rowSpan={2} className="st-right st-corner">Tier {division}</th>
             </tr>
@@ -839,7 +840,7 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
               })}
             </tr>
             <tr className="st-h3">
-              <th className="st-left st-c1">#</th>
+              <th colSpan={2} className="st-left st-c1">#</th>
               <th className="st-left st-c2">Driver</th>
               {rounds.map((round) => {
                 const race = raceOf(round);
@@ -866,6 +867,8 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
                     ) : (
                       <strong>{index + 1}</strong>
                     )}
+                  </td>
+                  <td className="st-left st-c1b st-chg">
                     {x.change ? (
                       <span className={`st-change ${x.change > 0 ? "st-up" : "st-down"}`}>
                         {x.change > 0 ? "▲" : "▼"}

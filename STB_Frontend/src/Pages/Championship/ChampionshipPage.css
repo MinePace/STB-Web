@@ -476,7 +476,9 @@
 .standings-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,.3); border-radius: 4px; }
 
 .standings-table {
-  --c1: 64px;     /* # */
+  --c1a: 36px;    /* position */
+  --c1b: 28px;    /* change since the previous round */
+  --c1: calc(var(--c1a) + var(--c1b)); /* # = both, 64px */
   --c2: 180px;    /* driver */
   --c3: 96px;     /* points */
   --race-w: 62px;
@@ -491,7 +493,8 @@
   color: var(--text);
   background: var(--row-bg);
 }
-.standings-table col.col-pos { width: var(--c1); }
+.standings-table col.col-pos { width: var(--c1a); }
+.standings-table col.col-chg { width: var(--c1b); }
 .standings-table col.col-driver { width: var(--c2); }
 .standings-table col.col-race { width: var(--race-w); }
 .standings-table col.col-points { width: var(--c3); }
@@ -528,13 +531,17 @@
 .standings-table .st-left,
 .standings-table .st-right { position: sticky; z-index: 1; }
 .standings-table .st-c1, .standings-table .st-corner.st-left { left: 0; }
+.standings-table .st-c1b { left: var(--c1a); }
 .standings-table .st-c2 { left: var(--c1); }
 .standings-table .st-right { right: 0; border-left: 1px solid rgba(255,255,255,.12); }
 .standings-table thead .st-left,
 .standings-table thead .st-right { z-index: 3; }
 .standings-table tbody .st-left,
 .standings-table tbody .st-right { background: var(--elevated); }
-.standings-table tbody .st-c1 { background: var(--header-bg); }
+.standings-table tbody .st-c1,
+.standings-table tbody .st-c1b { background: var(--header-bg); }
+.standings-table tbody .st-c1 { border-right: 0; padding-left: 2px; padding-right: 0; }
+.standings-table tbody .st-c1b { padding-left: 0; padding-right: 2px; text-align: left; }
 
 .standings-table tbody tr:hover td { background-color: rgba(255,255,255,.06); }
 /* hovered row: podium colour gives way to the row highlight, so the number turns white again */
@@ -550,8 +557,8 @@
 
 /* position + change since the previous round */
 .standings-table .st-pos { font-weight: 800; }
-.standings-table .st-pos .pos-badge { min-width: 24px; height: 20px; padding: 0 6px; font-size: 13px; }
-.st-change { display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.standings-table .st-pos .pos-badge { min-width: 24px; height: 20px; padding: 0 4px; font-size: 13px; }
+.st-change { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: -.2px; }
 .st-change.st-up { color: #3ddc84; }
 .st-change.st-down { color: #ff6b6b; }
 
@@ -610,11 +617,11 @@
 .st-sw--upcoming { background: rgba(0, 0, 0, .3); border: 1px solid rgba(255,255,255,.15); }
 
 @media (max-width: 700px) {
-  .standings-table { --c1: 58px; --c2: 112px; --c3: 58px; --race-w: 52px; --h2: 48px; }
+  .standings-table { --c1a: 32px; --c1b: 26px; --c2: 112px; --c3: 58px; --race-w: 52px; --h2: 48px; }
   .standings-table .race-flag { max-width: 44px; }
   .standings-table .st-h1 th.st-corner { font-size: 13px; white-space: normal; }
   .standings-table .st-points .st-gap { display: none; }
-  .standings-table .st-change { margin-left: 2px; font-size: 10px; }
+  .standings-table .st-change { font-size: 10px; }
   .table-container.standings { max-width: 100%; }
 }
 

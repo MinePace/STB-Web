@@ -11,7 +11,7 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 - **Podiumkleuren leesbaar**: goud/zilver/brons met donkere tekst (zelfde kleuren als de `pos-badge` elders); P1–P3 in de #-kolom als badge.
 - **Legenda** onder de tabel (ook in de Discord-afbeelding): winst, 2e, 3e, snelste ronde (paars stipje), DNF, niet gestart (–), nog geen uitslag, achterstand. In alle 5 talen.
 - **Races zonder uitslag** zijn gedimd en leeg; "–" betekent alleen nog "niet gestart" in een gereden race.
-- Per coureur: **teamkleur** vóór de naam, **achterstand op P1** naast de punten en **positiewijziging** sinds de vorige ronde (▲/▼).
+- Per coureur: **teamkleur** vóór de naam, **achterstand op P1** naast de punten en **positiewijziging** sinds de vorige ronde (▲/▼), in een eigen smalle kolom naast de positie (samen even breed als de oude #-kolom).
 - **Eén tabel met scrollende races**: # en Driver blijven links, Points rechts, de koppen bovenaan staan vast. Op mobiel zijn de races nu zichtbaar (scrollen) in plaats van verborgen.
 - Download/Discord-afbeelding: altijd de hele tabel (ook wat buiten beeld valt).
 - Compacte rijen (±34 px, als voorheen), klassen met eigen voorvoegsel `st-` zodat stijlen van andere pagina's (bv. `.driver-name` van de coureurspagina) niet meer doorwerken; bij hover worden cijfers in podiumvakjes wit.
