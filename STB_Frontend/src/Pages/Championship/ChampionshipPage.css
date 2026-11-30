@@ -542,6 +542,7 @@
 .standings-table tbody .st-c1b { background: var(--header-bg); }
 .standings-table tbody .st-c1 { border-right: 0; padding-left: 2px; padding-right: 0; }
 .standings-table tbody .st-c1b { padding-left: 0; padding-right: 2px; text-align: left; }
+.standings-table tbody .st-c1.st-pos--full { padding-left: 4px; padding-right: 4px; border-right: 1px solid rgba(255,255,255,.1); }
 
 .standings-table tbody tr:hover td { background-color: rgba(255,255,255,.06); }
 /* hovered row: podium colour gives way to the row highlight, so the number turns white again */

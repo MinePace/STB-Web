@@ -802,6 +802,9 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
     }));
   }, [sortedDrivers]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Season over (every round has results): no ups/downs any more, position centred in the # column.
+  const finished = rounds.length > 0 && rounds.every(hasResults);
+
   const isFastest = (raceId, driver) =>
     fastestLapData.some((lap) => lap.raceId === raceId && safeName(lap.driver) === driver);
 
@@ -861,21 +864,23 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
               const x = extra[index] || {};
               return (
                 <tr key={driver}>
-                  <td className="st-left st-c1 st-pos">
+                  <td colSpan={finished ? 2 : 1} className={`st-left st-c1 st-pos${finished ? " st-pos--full" : ""}`}>
                     {index < 3 ? (
                       <span className={`pos-badge pos-badge--p${index + 1}`}>{index + 1}</span>
                     ) : (
                       <strong>{index + 1}</strong>
                     )}
                   </td>
-                  <td className="st-left st-c1b st-chg">
-                    {x.change ? (
-                      <span className={`st-change ${x.change > 0 ? "st-up" : "st-down"}`}>
-                        {x.change > 0 ? "▲" : "▼"}
-                        {Math.abs(x.change)}
-                      </span>
-                    ) : null}
-                  </td>
+                  {!finished && (
+                    <td className="st-left st-c1b st-chg">
+                      {x.change ? (
+                        <span className={`st-change ${x.change > 0 ? "st-up" : "st-down"}`}>
+                          {x.change > 0 ? "▲" : "▼"}
+                          {Math.abs(x.change)}
+                        </span>
+                      ) : null}
+                    </td>
+                  )}
 
                   <td className="st-left st-c2 st-driver">
                     {x.team && (
