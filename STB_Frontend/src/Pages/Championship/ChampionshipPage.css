@@ -565,7 +565,22 @@
 /* driver: name stays centred, team colour bar in front */
 .standings-table .st-name { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; font-size: 15px; font-weight: 400; }
 .standings-table .st-name a { overflow: hidden; text-overflow: ellipsis; }
-.st-team { flex: 0 0 auto; width: 4px; height: 16px; border-radius: 2px; }
+/* team logo on a fixed spot at the left of the driver cell (the name stays centred) */
+.standings-table tbody .st-c2 { padding-left: 28px; padding-right: 8px; }
+.st-logo {
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.st-logo img { width: auto; height: auto; max-width: 18px; max-height: 18px; }
+.st-logo.no-logo img { display: none; }
+.st-logo.no-logo::before { content: ""; width: 4px; height: 16px; border-radius: 2px; background: var(--team); }
 
 /* race cells */
 .standings-table .st-race { position: relative; font-weight: 800; }
@@ -622,6 +637,9 @@
   .standings-table .st-h1 th.st-corner { font-size: 13px; white-space: normal; }
   .standings-table .st-points .st-gap { display: none; }
   .standings-table .st-change { font-size: 10px; }
+  .standings-table tbody .st-c2 { padding-left: 22px; padding-right: 4px; }
+  .st-logo { left: 4px; width: 15px; height: 15px; }
+  .st-logo img { max-width: 15px; max-height: 15px; }
   .table-container.standings { max-width: 100%; }
 }
 

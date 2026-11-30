@@ -9,7 +9,7 @@ import RaceLoader from "@/Components/Loaders/RaceLoader";
 import { useTranslation } from "react-i18next";
 import { API_BASE } from "@/config";
 import { discordStatusText } from "@/discordStatus";
-import { teamColor } from "@/teams";
+import { teamColor, teamLogo } from "@/teams";
 
 import usePageMeta from "@/usePageMeta";
 // helper to safely extract driver/team name
@@ -878,8 +878,17 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
                   </td>
 
                   <td className="st-left st-c2 st-driver">
+                    {x.team && (
+                      // Team of the driver's latest race; colour stripe when there is no logo file.
+                      <span className="st-logo" title={x.team} style={{ "--team": teamColor(x.team) }}>
+                        <img
+                          src={teamLogo(x.team)}
+                          alt={x.team}
+                          onError={(e) => e.currentTarget.parentElement.classList.add("no-logo")}
+                        />
+                      </span>
+                    )}
                     <span className="st-name">
-                      {x.team && <span className="st-team" style={{ background: teamColor(x.team) }} title={x.team} />}
                       <Link to={`/STB/Driver/${encodeURIComponent(driver)}`} className="primary-link">
                         {driver}
                       </Link>
