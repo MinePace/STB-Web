@@ -466,7 +466,8 @@
 
 .standings-scroll {
   overflow: auto;
-  max-height: 62vh;
+  /* use the height the modal has left (title bar, buttons and legend take ±210px) */
+  max-height: max(320px, calc(100vh - 215px));
   border-radius: 12px;
   border: 1px solid var(--border);
   box-shadow: 0 2px 5px rgba(0,0,0,.3);
@@ -479,9 +480,9 @@
   --c2: 180px;    /* driver */
   --c3: 96px;     /* points */
   --race-w: 62px;
-  --h1: 36px;     /* header rows (sticky offsets) */
-  --h2: 64px;
-  --h3: 34px;
+  --h1: 32px;     /* header rows (sticky offsets) */
+  --h2: 56px;
+  --h3: 30px;
   width: 100%;
   min-width: calc(var(--c1) + var(--c2) + var(--c3) + var(--race-count) * var(--race-w));
   table-layout: fixed;
@@ -507,10 +508,12 @@
   font-size: 15px;
   line-height: 1.25;
 }
-.standings-table tbody td { height: 25px; } /* + 2×4px padding + 1px border ≈ 34px rows, like before */
+.standings-table tbody td { height: 23px; } /* + 2×3px padding + 1px border = 30px rows */
+.standings-table tbody td { padding-top: 3px; padding-bottom: 3px; }
 
 /* header: stays on top while scrolling down */
 .standings-table thead th {
+  box-sizing: border-box; /* heights below include padding + border: sticky offsets line up */
   position: sticky;
   z-index: 2;
   background: var(--header-bg);
@@ -540,11 +543,14 @@
 .standings-table tbody tr:hover .st-right { background: #2a4d8f; }
 
 /* flags: proportions kept (no object-fit: the Discord image is made with html2canvas) */
-.standings-table .race-flag { width: 100%; max-width: 84px; height: auto; }
+/* flag files are square with empty space above/below the flag: trim it with negative margins
+   (percent margins follow the width, so this scales with the flag) */
+.standings-table .race-flag { display: block; width: 100%; max-width: 72px; height: auto; margin: -16% auto; }
+.standings-table .st-h2 th a { display: block; }
 
 /* position + change since the previous round */
 .standings-table .st-pos { font-weight: 800; }
-.standings-table .st-pos .pos-badge { min-width: 24px; height: 22px; padding: 0 6px; font-size: 13px; }
+.standings-table .st-pos .pos-badge { min-width: 24px; height: 20px; padding: 0 6px; font-size: 13px; }
 .st-change { display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 700; vertical-align: middle; }
 .st-change.st-up { color: #3ddc84; }
 .st-change.st-down { color: #ff6b6b; }
