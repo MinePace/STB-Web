@@ -151,3 +151,41 @@ test("real screenshots of Britain sprint: 18 rows, right order and data", () => 
   assert.deepEqual(rows.map((r) => r.dnf), [...Array(14).fill(false), true, true, true, true]);
   assert.equal(merged.fastestLapPosition, 3); // AliStar711 1:29.878
 });
+
+// F1 25 screenshots (S32 Tier 1, Monza). The winner photo / "Race Director" panel sit left of
+// the table, the second screenshot starts at P3, and the season has no drivers linked yet,
+// so everything is matched against all drivers (including look-alikes such as "thalo").
+test("real screenshots of Monza (F1 25): order, clan tags, purple fastest lap", () => {
+  const monzaDrivers = [
+    "HalfSnow", "NotNatan66", "Thalo4", "thalo", "KilloBert", "Fnatic_Dragon005", "Pillo_game", "GinjaNinja",
+    "LubickZ", "Maxxtorplay", "Trysmetic", "smoczekk_10", "Ludek Lexmaul", "Ethenwright", "Pulse_loloalonso",
+    "sennagoat12", "LND Dilema", "LND Alex", "Matex", "Malex", "Natheo", "Pirillo1", "Lupiz", "GoatAlonso",
+  ];
+  const teamsF125 = [...teams, "Audi", "Cadillac"];
+  const o = { seasonDrivers: [], allDrivers: monzaDrivers, teams: teamsF125 };
+  const merged = mergeResults([parseResultsOcr(fixture("monza-s32-1"), o), parseResultsOcr(fixture("monza-s32-2"), o)]);
+  const { rows } = merged;
+  assert.deepEqual(rows.map((r) => r.position), Array.from({ length: 16 }, (_, i) => i + 1));
+  const found = (i) => (rows[i].driverFound ? rows[i].driver : null);
+  assert.deepEqual(rows.map((_, i) => found(i)), [
+    "HalfSnow", null, "Thalo4", "KilloBert", "Fnatic_Dragon005", "GinjaNinja", "LubickZ", "Maxxtorplay",
+    "Pillo_game", "Trysmetic", "smoczekk_10", "Ludek Lexmaul", "Ethenwright", "Pulse_loloalonso", "sennagoat12", null,
+  ]);
+  assert.deepEqual(rows.map((r) => r.team), [
+    "Williams", "Haas", "Audi", "Haas", "Aston Martin", "Aston Martin", "McLaren", "Red Bull", "McLaren",
+    "Alpine", "Red Bull", "Mercedes", "Williams", "Audi", "Alpine", "Ferrari",
+  ]);
+  assert.deepEqual(rows.map((r) => r.grid), [4, 10, 14, 13, 8, 5, 9, 2, 3, 11, 7, 15, 16, 12, 6, 1]);
+  assert.deepEqual(rows.map((r) => r.dnf), [...Array(12).fill(false), true, true, true, true]);
+  assert.equal(rows[0].bestLap, "1:21.910"); // purple
+  assert.equal(merged.fastestLapPosition, 1);
+});
+
+test("screen names: clan tags and extra digits", () => {
+  const o = { seasonDrivers: [], allDrivers: ["HalfSnow", "GinjaNinja", "LubickZ", "Thalo4", "thalo"], teams };
+  const one = (name) => parseResultsText(`1 ® ${name} | Haas 3 0 1:30.000 40:00.000 25`, o).rows[0];
+  assert.equal(one("EVR_HalfSnow").driver, "HalfSnow");
+  assert.equal(one("GinjaNinja09994").driver, "GinjaNinja");
+  assert.equal(one("[TDR] Lubick2").driver, "LubickZ");
+  assert.equal(one("Thalo4").driver, "Thalo4");
+});

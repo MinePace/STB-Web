@@ -7,6 +7,16 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 
 ## [Unreleased] (op `dev`)
 
+## [2.7.0] – 2026-11-30
+
+### Verbeterd (admin: screenshot uitlezen)
+- **Volgorde klopt nu ook bij een verkeerd gelezen positie**: de positie per rij wordt bepaald uit de hoogte op het scherm, en alle gelezen positienummers samen bepalen het startnummer (één misser verschuift de rest niet meer).
+- **Twee screenshots worden aan elkaar gekoppeld op de coureurs die op beide staan**, niet meer alleen op de gelezen nummers. Ontbrekende velden (bv. de beste ronde) worden uit de andere screenshot aangevuld.
+- Tekst links van de tabel (winnaarsfoto, "Race Director") telt niet meer mee als positie.
+- **Namen met clantag of extra cijfers** worden herkend: `EVR_HalfSnow` → HalfSnow, `[TDR] LubickZ` → LubickZ, `GinjaNinja09994` → GinjaNinja.
+- **Paarse snelste ronde** wordt gelezen (voorbewerking kijkt naar het helderste kleurkanaal en apart naar paars); "121910" wordt 1:21.910.
+- Test met echte F1 25-screenshots (Monza, S32) toegevoegd: `node --test STB_Frontend/src/Pages/Admin/screenshotParser.test.mjs`.
+
 ## [2.6.1] – 2026-11-28
 
 ### Nieuw
