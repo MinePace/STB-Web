@@ -503,62 +503,65 @@
   text-overflow: ellipsis;
   border-right: 1px solid rgba(255,255,255,.1);
   border-bottom: 1px solid rgba(255,255,255,.1);
-  padding: 6px 4px;
+  padding: 4px;
+  font-size: 15px;
+  line-height: 1.25;
 }
+.standings-table tbody td { height: 25px; } /* + 2×4px padding + 1px border ≈ 34px rows, like before */
 
 /* header: stays on top while scrolling down */
 .standings-table thead th {
   position: sticky;
   z-index: 2;
   background: var(--header-bg);
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: .3px;
+  font-weight: 800;
 }
-.standings-table .hr1 th { top: 0; height: var(--h1); }
-.standings-table .hr2 th { top: var(--h1); height: var(--h2); padding: 4px; }
-.standings-table .hr3 th { top: calc(var(--h1) + var(--h2)); height: var(--h3); color: var(--muted-fg); font-size: 14px; }
-.standings-table .hr1 th.corner { height: calc(var(--h1) + var(--h2)); font-size: 18px; color: #fff; }
+.standings-table .st-h1 th { top: 0; height: var(--h1); }
+.standings-table .st-h2 th { top: var(--h1); height: var(--h2); padding: 4px; }
+.standings-table .st-h3 th { top: calc(var(--h1) + var(--h2)); height: var(--h3); color: var(--muted-fg); font-size: 14px; }
+.standings-table .st-h1 th.st-corner { height: calc(var(--h1) + var(--h2)); font-size: 18px; color: #fff; }
 
 /* # and Driver on the left, Points on the right */
-.standings-table .stick-left,
-.standings-table .stick-right { position: sticky; z-index: 1; }
-.standings-table .col1, .standings-table .corner.stick-left { left: 0; }
-.standings-table .col2 { left: var(--c1); }
-.standings-table .stick-right { right: 0; border-left: 1px solid rgba(255,255,255,.12); }
-.standings-table thead .stick-left,
-.standings-table thead .stick-right { z-index: 3; }
-.standings-table tbody .stick-left,
-.standings-table tbody .stick-right { background: var(--elevated); }
-.standings-table tbody .col1 { background: var(--header-bg); }
+.standings-table .st-left,
+.standings-table .st-right { position: sticky; z-index: 1; }
+.standings-table .st-c1, .standings-table .st-corner.st-left { left: 0; }
+.standings-table .st-c2 { left: var(--c1); }
+.standings-table .st-right { right: 0; border-left: 1px solid rgba(255,255,255,.12); }
+.standings-table thead .st-left,
+.standings-table thead .st-right { z-index: 3; }
+.standings-table tbody .st-left,
+.standings-table tbody .st-right { background: var(--elevated); }
+.standings-table tbody .st-c1 { background: var(--header-bg); }
 
 .standings-table tbody tr:hover td { background-color: rgba(255,255,255,.06); }
-.standings-table tbody tr:hover .stick-left,
-.standings-table tbody tr:hover .stick-right { background: #2a4d8f; }
+/* hovered row: podium colour gives way to the row highlight, so the number turns white again */
+.standings-table tbody tr:hover .st-medal { color: #fff; }
+.standings-table tbody tr:hover .st-left,
+.standings-table tbody tr:hover .st-right { background: #2a4d8f; }
 
 /* flags: proportions kept (no object-fit: the Discord image is made with html2canvas) */
 .standings-table .race-flag { width: 100%; max-width: 84px; height: auto; }
 
 /* position + change since the previous round */
-.standings-table .pos-cell { font-weight: 800; }
-.standings-table .pos-cell .pos-badge { min-width: 26px; height: 24px; font-size: 14px; }
-.rank-change { display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 700; vertical-align: middle; }
-.rank-change.up { color: #3ddc84; }
-.rank-change.down { color: #ff6b6b; }
+.standings-table .st-pos { font-weight: 800; }
+.standings-table .st-pos .pos-badge { min-width: 24px; height: 22px; padding: 0 6px; font-size: 13px; }
+.st-change { display: inline-block; margin-left: 4px; font-size: 11px; font-weight: 700; vertical-align: middle; }
+.st-change.st-up { color: #3ddc84; }
+.st-change.st-down { color: #ff6b6b; }
 
 /* driver: name stays centred, team colour bar in front */
-.standings-table .driver-name { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; }
-.standings-table .driver-name a { overflow: hidden; text-overflow: ellipsis; }
-.team-bar { flex: 0 0 auto; width: 4px; height: 18px; border-radius: 2px; }
+.standings-table .st-name { display: inline-flex; align-items: center; gap: 7px; max-width: 100%; font-size: 15px; font-weight: 400; }
+.standings-table .st-name a { overflow: hidden; text-overflow: ellipsis; }
+.st-team { flex: 0 0 auto; width: 4px; height: 16px; border-radius: 2px; }
 
 /* race cells */
-.standings-table .race-cell { position: relative; font-weight: 800; }
-.standings-table .medal .race-link { color: inherit; }
-.standings-table .medal--p1 { background: var(--gold); color: #2b1d00; }
-.standings-table .medal--p2 { background: var(--silver); color: #1b2333; }
-.standings-table .medal--p3 { background: var(--bronze); color: #2a1406; }
-.standings-table .race-cell.is-fastest:not(.medal) { color: rgb(225, 116, 255); }
-.standings-table .is-fastest::after {
+.standings-table .st-race { position: relative; font-weight: 800; }
+.standings-table .st-medal .race-link { color: inherit; }
+.standings-table .st-medal--p1 { background: var(--gold); color: #2b1d00; }
+.standings-table .st-medal--p2 { background: var(--silver); color: #1b2333; }
+.standings-table .st-medal--p3 { background: var(--bronze); color: #2a1406; }
+.standings-table .st-race.st-fl:not(.st-medal) { color: rgb(225, 116, 255); }
+.standings-table .st-fl::after {
   content: "";
   position: absolute;
   top: 4px;
@@ -569,16 +572,16 @@
   background: rgb(200, 90, 255);
   box-shadow: 0 0 0 1px rgba(0,0,0,.35);
 }
-.not-started { color: rgba(169, 187, 220, .55); font-weight: 700; }
+.st-none { color: rgba(169, 187, 220, .55); font-weight: 700; }
 
 /* races still to come: dimmed column */
-.standings-table th.is-upcoming { opacity: .45; }
-.standings-table td.is-upcoming { background: rgba(0, 0, 0, .18); }
+.standings-table th.st-upcoming { opacity: .45; }
+.standings-table td.st-upcoming { background: rgba(0, 0, 0, .18); }
 
 /* total + gap to the leader */
-.standings-table .points-total strong { font-size: 16px; }
-.standings-table .points-total .gap,
-.standings-legend .gap { margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--muted-fg); }
+.standings-table .st-points strong { font-size: 15px; }
+.standings-table .st-points .st-gap,
+.standings-legend .st-gap { margin-left: 6px; font-size: 12px; font-weight: 700; color: var(--muted-fg); }
 
 /* legend under the table (also in the Discord image) */
 .standings-legend {
@@ -592,20 +595,20 @@
   color: var(--muted-fg);
 }
 .standings-legend span { display: inline-flex; align-items: center; gap: 6px; }
-.standings-legend .gap { margin-left: 0; }
-.standings-legend .sw { display: inline-block; width: 16px; height: 12px; border-radius: 3px; }
-.sw--p1 { background: var(--gold); }
-.sw--p2 { background: var(--silver); }
-.sw--p3 { background: var(--bronze); }
-.sw--fl { width: 9px !important; height: 9px !important; border-radius: 50% !important; background: rgb(200, 90, 255); }
-.sw--upcoming { background: rgba(0, 0, 0, .3); border: 1px solid rgba(255,255,255,.15); }
+.standings-legend .st-gap { margin-left: 0; }
+.standings-legend .st-sw { display: inline-block; width: 16px; height: 12px; border-radius: 3px; }
+.st-sw--p1 { background: var(--gold); }
+.st-sw--p2 { background: var(--silver); }
+.st-sw--p3 { background: var(--bronze); }
+.st-sw--fl { width: 9px !important; height: 9px !important; border-radius: 50% !important; background: rgb(200, 90, 255); }
+.st-sw--upcoming { background: rgba(0, 0, 0, .3); border: 1px solid rgba(255,255,255,.15); }
 
 @media (max-width: 700px) {
   .standings-table { --c1: 58px; --c2: 112px; --c3: 58px; --race-w: 52px; --h2: 48px; }
   .standings-table .race-flag { max-width: 44px; }
-  .standings-table .hr1 th.corner { font-size: 13px; white-space: normal; }
-  .standings-table .points-total .gap { display: none; }
-  .standings-table .rank-change { margin-left: 2px; font-size: 10px; }
+  .standings-table .st-h1 th.st-corner { font-size: 13px; white-space: normal; }
+  .standings-table .st-points .st-gap { display: none; }
+  .standings-table .st-change { margin-left: 2px; font-size: 10px; }
   .table-container.standings { max-width: 100%; }
 }
 

@@ -14,6 +14,7 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 - Per coureur: **teamkleur** vóór de naam, **achterstand op P1** naast de punten en **positiewijziging** sinds de vorige ronde (▲/▼).
 - **Eén tabel met scrollende races**: # en Driver blijven links, Points rechts, de koppen bovenaan staan vast. Op mobiel zijn de races nu zichtbaar (scrollen) in plaats van verborgen.
 - Download/Discord-afbeelding: altijd de hele tabel (ook wat buiten beeld valt).
+- Compacte rijen (±34 px, als voorheen), klassen met eigen voorvoegsel `st-` zodat stijlen van andere pagina's (bv. `.driver-name` van de coureurspagina) niet meer doorwerken; bij hover worden cijfers in podiumvakjes wit.
 
 ### Veranderd (admin)
 - Racepagina **📸 Screenshot + post to Discord** en kampioenschap **Download + post to Discord**: de afbeelding gaat naar de API, die hem opslaat én zelf in het Discord-kanaal van de tier zet (opnieuw uploaden van dezelfde ronde werkt het bericht bij). Na afloop staat naast de knop of het gelukt is. De website roept de bot niet meer aan op `localhost:3000`, dus het werkt zonder dat de bot op een eigen computer draait.

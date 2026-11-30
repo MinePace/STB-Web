@@ -820,17 +820,17 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
           </colgroup>
 
           <thead>
-            <tr className="hr1">
-              <th rowSpan={2} colSpan={2} className="stick-left corner">STB Championship</th>
+            <tr className="st-h1">
+              <th rowSpan={2} colSpan={2} className="st-left st-corner">STB Championship</th>
               <th colSpan={rounds.length}>Season {season}</th>
-              <th rowSpan={2} className="stick-right corner">Tier {division}</th>
+              <th rowSpan={2} className="st-right st-corner">Tier {division}</th>
             </tr>
-            <tr className="hr2">
+            <tr className="st-h2">
               {rounds.map((round) => {
                 const race = raceOf(round);
                 const country = race?.track?.country;
                 return (
-                  <th key={round} className={hasResults(round) ? "" : "is-upcoming"}>
+                  <th key={round} className={hasResults(round) ? "" : "st-upcoming"}>
                     <Link to={`/STB/Track/${encodeURIComponent(race?.track?.id)}`}>
                       {country ? <img src={`/flags/${country}.png`} alt={country} className="race-flag" /> : "N/A"}
                     </Link>
@@ -838,20 +838,20 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
                 );
               })}
             </tr>
-            <tr className="hr3">
-              <th className="stick-left col1">#</th>
-              <th className="stick-left col2">Driver</th>
+            <tr className="st-h3">
+              <th className="st-left st-c1">#</th>
+              <th className="st-left st-c2">Driver</th>
               {rounds.map((round) => {
                 const race = raceOf(round);
                 return (
-                  <th key={round} className={hasResults(round) ? "" : "is-upcoming"}>
+                  <th key={round} className={hasResults(round) ? "" : "st-upcoming"}>
                     <Link className="primary-link" to={`/STB/Race/${race?.id}`}>
                       {race?.track?.countryCode}
                     </Link>
                   </th>
                 );
               })}
-              <th className="stick-right">Points</th>
+              <th className="st-right">Points</th>
             </tr>
           </thead>
 
@@ -860,23 +860,23 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
               const x = extra[index] || {};
               return (
                 <tr key={driver}>
-                  <td className="stick-left col1 pos-cell">
+                  <td className="st-left st-c1 st-pos">
                     {index < 3 ? (
                       <span className={`pos-badge pos-badge--p${index + 1}`}>{index + 1}</span>
                     ) : (
                       <strong>{index + 1}</strong>
                     )}
                     {x.change ? (
-                      <span className={`rank-change ${x.change > 0 ? "up" : "down"}`}>
+                      <span className={`st-change ${x.change > 0 ? "st-up" : "st-down"}`}>
                         {x.change > 0 ? "▲" : "▼"}
                         {Math.abs(x.change)}
                       </span>
                     ) : null}
                   </td>
 
-                  <td className="stick-left col2 driver-cell">
-                    <span className="driver-name">
-                      {x.team && <span className="team-bar" style={{ background: teamColor(x.team) }} title={x.team} />}
+                  <td className="st-left st-c2 st-driver">
+                    <span className="st-name">
+                      {x.team && <span className="st-team" style={{ background: teamColor(x.team) }} title={x.team} />}
                       <Link to={`/STB/Driver/${encodeURIComponent(driver)}`} className="primary-link">
                         {driver}
                       </Link>
@@ -885,17 +885,17 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
 
                   {rounds.map((round) => {
                     const race = raceOf(round);
-                    if (!hasResults(round)) return <td key={round} className="is-upcoming" />;
+                    if (!hasResults(round)) return <td key={round} className="st-upcoming" />;
 
                     const value = perRound[round];
                     const pos = sortedDrivers.racePositions?.[round]?.[driver];
-                    const medal = value !== undefined && pos >= 1 && pos <= 3 ? ` medal medal--p${pos}` : "";
-                    const fl = isFastest(race?.id, driver) ? " is-fastest" : "";
+                    const medal = value !== undefined && pos >= 1 && pos <= 3 ? ` st-medal st-medal--p${pos}` : "";
+                    const fl = isFastest(race?.id, driver) ? " st-fl" : "";
 
                     return (
-                      <td key={round} className={`race-cell${medal}${fl}`}>
+                      <td key={round} className={`st-race${medal}${fl}`}>
                         {value === undefined ? (
-                          <span className="not-started">–</span>
+                          <span className="st-none">–</span>
                         ) : value === "DNF" ? (
                           <Link to={`/STB/Race/${race.id}`} className="race-dnf">DNF</Link>
                         ) : (
@@ -905,9 +905,9 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
                     );
                   })}
 
-                  <td className="stick-right points-total">
+                  <td className="st-right st-points">
                     <strong>{totalPoints}</strong>
-                    {x.gap > 0 && <span className="gap">−{x.gap}</span>}
+                    {x.gap > 0 && <span className="st-gap">−{x.gap}</span>}
                   </td>
                 </tr>
               );
@@ -917,14 +917,14 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
       </div>
 
       <div className="standings-legend">
-        <span><i className="sw sw--p1" />{t("championship.legend.win", "Win")}</span>
-        <span><i className="sw sw--p2" />{t("championship.legend.second", "2nd")}</span>
-        <span><i className="sw sw--p3" />{t("championship.legend.third", "3rd")}</span>
-        <span><i className="sw sw--fl" />{t("championship.legend.fastestLap", "Fastest lap")}</span>
+        <span><i className="st-sw st-sw--p1" />{t("championship.legend.win", "Win")}</span>
+        <span><i className="st-sw st-sw--p2" />{t("championship.legend.second", "2nd")}</span>
+        <span><i className="st-sw st-sw--p3" />{t("championship.legend.third", "3rd")}</span>
+        <span><i className="st-sw st-sw--fl" />{t("championship.legend.fastestLap", "Fastest lap")}</span>
         <span><b className="race-dnf">DNF</b> {t("championship.legend.dnf", "Did not finish")}</span>
-        <span><b className="not-started">–</b> {t("championship.legend.notStarted", "Did not race")}</span>
-        <span><i className="sw sw--upcoming" />{t("championship.legend.upcoming", "No result yet")}</span>
-        <span><b className="gap">−12</b> {t("championship.legend.gap", "Points behind the leader")}</span>
+        <span><b className="st-none">–</b> {t("championship.legend.notStarted", "Did not race")}</span>
+        <span><i className="st-sw st-sw--upcoming" />{t("championship.legend.upcoming", "No result yet")}</span>
+        <span><b className="st-gap">−12</b> {t("championship.legend.gap", "Points behind the leader")}</span>
       </div>
     </div>
   );
