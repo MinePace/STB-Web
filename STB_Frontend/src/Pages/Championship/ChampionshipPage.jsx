@@ -802,8 +802,10 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
     }));
   }, [sortedDrivers]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Season over (every round has results): no ups/downs any more, position centred in the # column.
-  const finished = rounds.length > 0 && rounds.every(hasResults);
+  // Ups/downs only between the 2nd round with results and the end of the season.
+  // Before that (nothing to compare with) and after the last round the position is centred in the # column.
+  const roundsDone = rounds.filter(hasResults).length;
+  const showChange = roundsDone >= 2 && roundsDone < rounds.length;
 
   const isFastest = (raceId, driver) =>
     fastestLapData.some((lap) => lap.raceId === raceId && safeName(lap.driver) === driver);
@@ -864,14 +866,14 @@ function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
               const x = extra[index] || {};
               return (
                 <tr key={driver}>
-                  <td colSpan={finished ? 2 : 1} className={`st-left st-c1 st-pos${finished ? " st-pos--full" : ""}`}>
+                  <td colSpan={showChange ? 1 : 2} className={`st-left st-c1 st-pos${showChange ? "" : " st-pos--full"}`}>
                     {index < 3 ? (
                       <span className={`pos-badge pos-badge--p${index + 1}`}>{index + 1}</span>
                     ) : (
                       <strong>{index + 1}</strong>
                     )}
                   </td>
-                  {!finished && (
+                  {showChange && (
                     <td className="st-left st-c1b st-chg">
                       {x.change ? (
                         <span className={`st-change ${x.change > 0 ? "st-up" : "st-down"}`}>
