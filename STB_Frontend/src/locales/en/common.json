@@ -82,6 +82,16 @@
             "avgQuali": "Best Average Qualifying",
             "posGained": "Most Positions Gained",
             "mostDnfs": "Most DNFs"
+        },
+        "legend": {
+            "win": "Win",
+            "second": "2nd",
+            "third": "3rd",
+            "fastestLap": "Fastest lap",
+            "dnf": "Did not finish",
+            "notStarted": "Did not race",
+            "upcoming": "No result yet",
+            "gap": "Points behind the leader"
         }
     },
     "driver": {

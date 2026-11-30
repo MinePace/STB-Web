@@ -82,6 +82,16 @@
             "avgQuali": "En İyi Ortalama Sıralama Turu",
             "posGained": "En Çok Kazanılan Pozisyon",
             "mostDnfs": "En Çok DNF"
+        },
+        "legend": {
+            "win": "Galibiyet",
+            "second": "2.",
+            "third": "3.",
+            "fastestLap": "En hızlı tur",
+            "dnf": "Bitiremedi",
+            "notStarted": "Yarışmadı",
+            "upcoming": "Henüz sonuç yok",
+            "gap": "Lidere puan farkı"
         }
     },
     "driver": {

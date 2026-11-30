@@ -82,6 +82,16 @@
             "avgQuali": "Beste Gem. Kwalificatie",
             "posGained": "Meest gewonnen posities",
             "mostDnfs": "Meeste DNFs"
+        },
+        "legend": {
+            "win": "Winst",
+            "second": "2e",
+            "third": "3e",
+            "fastestLap": "Snelste ronde",
+            "dnf": "Niet gefinisht",
+            "notStarted": "Niet gestart",
+            "upcoming": "Nog geen uitslag",
+            "gap": "Punten achter de leider"
         }
     },
     "driver": {

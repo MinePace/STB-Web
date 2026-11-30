@@ -7,6 +7,14 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 
 ## [Unreleased] (op `dev`)
 
+### Veranderd (kampioenschap: volledige stand)
+- **Podiumkleuren leesbaar**: goud/zilver/brons met donkere tekst (zelfde kleuren als de `pos-badge` elders); P1–P3 in de #-kolom als badge.
+- **Legenda** onder de tabel (ook in de Discord-afbeelding): winst, 2e, 3e, snelste ronde (paars stipje), DNF, niet gestart (–), nog geen uitslag, achterstand. In alle 5 talen.
+- **Races zonder uitslag** zijn gedimd en leeg; "–" betekent alleen nog "niet gestart" in een gereden race.
+- Per coureur: **teamkleur** vóór de naam, **achterstand op P1** naast de punten en **positiewijziging** sinds de vorige ronde (▲/▼).
+- **Eén tabel met scrollende races**: # en Driver blijven links, Points rechts, de koppen bovenaan staan vast. Op mobiel zijn de races nu zichtbaar (scrollen) in plaats van verborgen.
+- Download/Discord-afbeelding: altijd de hele tabel (ook wat buiten beeld valt).
+
 ### Veranderd (admin)
 - Racepagina **📸 Screenshot + post to Discord** en kampioenschap **Download + post to Discord**: de afbeelding gaat naar de API, die hem opslaat én zelf in het Discord-kanaal van de tier zet (opnieuw uploaden van dezelfde ronde werkt het bericht bij). Na afloop staat naast de knop of het gelukt is. De website roept de bot niet meer aan op `localhost:3000`, dus het werkt zonder dat de bot op een eigen computer draait.
 - Niet-admins downloaden alleen de afbeelding (er wordt niets meer geüpload).

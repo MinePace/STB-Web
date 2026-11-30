@@ -9,6 +9,7 @@ import RaceLoader from "@/Components/Loaders/RaceLoader";
 import { useTranslation } from "react-i18next";
 import { API_BASE } from "@/config";
 import { discordStatusText } from "@/discordStatus";
+import { teamColor } from "@/teams";
 
 import usePageMeta from "@/usePageMeta";
 // helper to safely extract driver/team name
@@ -339,92 +340,39 @@ function ChampionshipPage() {
     const root = tableRef.current;
     if (!root) return;
 
-    const ROOT_SELECTOR = root.id ? `#${root.id}` : "[data-championship-root]";
-    const totalW = root.scrollWidth;
-    const totalH = root.scrollHeight;
-
-    const SCALE = 2;
-    const TILE_W = 1400;
-    const TILE_H = 1000;
+    // The drivers table scrolls inside its box; the image must show all of it.
+    const scroller = root.querySelector(".standings-scroll, .scrollable-wrapper");
+    const fullW = Math.max(root.scrollWidth, scroller?.scrollWidth || 0, root.querySelector("table")?.scrollWidth || 0);
+    const fullH = root.scrollHeight + (scroller ? scroller.scrollHeight - scroller.clientHeight : 0);
     const MAX_DIM = 16000;
+    const scale = Math.min(2, MAX_DIM / Math.max(1, fullW), MAX_DIM / Math.max(1, fullH));
 
-    const oneShotOK = totalW * SCALE <= MAX_DIM && totalH * SCALE <= MAX_DIM;
-
-    const makeShot = (vx, vy, vw, vh, scale = SCALE) =>
-      html2canvas(root, {
-        scale,
-        useCORS: true,
-        backgroundColor: null,
-        windowWidth: vw,
-        windowHeight: vh,
-        scrollX: 0,
-        scrollY: 0,
-        onclone: (doc) => {
-          doc.body.style.background = "transparent";
-
-          const clonedRoot = doc.querySelector(ROOT_SELECTOR) || doc.body.firstElementChild;
-          const scroller = clonedRoot?.querySelector(".scrollable-wrapper");
-          if (scroller) {
-            scroller.style.overflow = "hidden";
-            scroller.style.maxHeight = "none";
-            scroller.style.maxWidth = "none";
-            scroller.style.visibility = "visible";
-            scroller.scrollLeft = vx;
-            scroller.scrollTop = vy;
-
-            // Hide rows after 50 (same as your code)
-            const rows = scroller.querySelectorAll("tbody tr");
-            rows.forEach((row, i) => {
-              if (i >= 50) row.style.display = "none";
-            });
-          }
-
-          const css = doc.createElement("style");
-          css.textContent = `
-            .scrollable-wrapper { scrollbar-width: none !important; }
-            .scrollable-wrapper::-webkit-scrollbar { display: none !important; }
-          `;
-          doc.head.appendChild(css);
-        },
-      });
-
-    let finalCanvas;
-
-    if (oneShotOK) {
-      const safeScale = Math.min(SCALE, MAX_DIM / Math.max(1, totalW), MAX_DIM / Math.max(1, totalH));
-      finalCanvas = await makeShot(0, 0, totalW, totalH, safeScale);
-    } else {
-      const cols = Math.ceil(totalW / TILE_W);
-      const rows = Math.ceil(totalH / TILE_H);
-
-      finalCanvas = document.createElement("canvas");
-      finalCanvas.width = Math.min(totalW * SCALE, MAX_DIM);
-      finalCanvas.height = Math.min(totalH * SCALE, MAX_DIM);
-      const ctx = finalCanvas.getContext("2d");
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const vx = c * TILE_W;
-          const vy = r * TILE_H;
-          const vw = Math.min(TILE_W, totalW - vx);
-          const vh = Math.min(TILE_H, totalH - vy);
-
-          const tile = await makeShot(vx, vy, vw, vh, SCALE);
-
-          ctx.drawImage(
-            tile,
-            0,
-            0,
-            tile.width,
-            tile.height,
-            Math.floor(vx * SCALE),
-            Math.floor(vy * SCALE),
-            Math.floor(vw * SCALE),
-            Math.floor(vh * SCALE)
-          );
-        }
-      }
-    }
+    const finalCanvas = await html2canvas(root, {
+      scale,
+      useCORS: true,
+      backgroundColor: null,
+      width: fullW,
+      height: fullH,
+      windowWidth: fullW,
+      windowHeight: fullH,
+      scrollX: 0,
+      scrollY: 0,
+      onclone: (doc) => {
+        doc.body.style.background = "transparent";
+        const clonedRoot = doc.querySelector("[data-championship-root]");
+        if (clonedRoot) clonedRoot.style.width = `${fullW}px`;
+        clonedRoot?.querySelectorAll("tbody tr").forEach((row, i) => {
+          if (i >= 50) row.style.display = "none";
+        });
+        const css = doc.createElement("style");
+        css.textContent = `
+          [data-championship-root] .table-container { width: 100% !important; max-width: none !important; }
+          .standings-scroll, .scrollable-wrapper { overflow: visible !important; max-height: none !important; }
+          .standings-table th, .standings-table td { position: static !important; }
+        `;
+        doc.head.appendChild(css);
+      },
+    });
 
     const blob = await new Promise((resolve) => finalCanvas.toBlob(resolve, "image/png"));
     if (!blob) return;
@@ -477,22 +425,6 @@ function ChampionshipPage() {
       setShareStatus("❌ Upload failed");
     }
   };
-
-  // ---------------------------
-  // Table helpers
-  // ---------------------------
-  const raceCount = sortedDrivers?.raceNumbers?.length || 0;
-
-  const renderColGroup = () => (
-    <colgroup>
-      <col className="col-pos" />
-      <col className="col-driver" />
-      {Array.from({ length: raceCount }).map((_, i) => (
-        <col key={i} className="col-race" />
-      ))}
-      <col className="col-points" />
-    </colgroup>
-  );
 
   // ---------------------------
   // UI: loading / error
@@ -714,7 +646,6 @@ function ChampionshipPage() {
                 division={division}
                 sortedDrivers={sortedDrivers}
                 fastestLapData={fastestLapData}
-                renderColGroup={renderColGroup}
               />
             )}
           </div>
@@ -829,127 +760,171 @@ function ConstructorsTable({ season, division, constructors }) {
   );
 }
 
-function DriversTable({ season, division, sortedDrivers, fastestLapData, renderColGroup }) {
-  const raceCount = sortedDrivers?.raceNumbers?.length || 0;
+function DriversTable({ season, division, sortedDrivers, fastestLapData }) {
+  const { t } = useTranslation();
+  const rounds = sortedDrivers?.raceNumbers || [];
+  const drivers = sortedDrivers?.drivers || [];
+  const grouped = sortedDrivers?.groupedRaces || {};
+
+  const raceOf = (round) => grouped[round]?.mainRace || grouped[round]?.sprintRace || null;
+  const hasResults = (round) =>
+    [grouped[round]?.mainRace, grouped[round]?.sprintRace].some((r) => r?.raceResults?.length > 0);
+
+  // Extra info per driver: team colour (latest race), gap to the leader, change since the previous round.
+  const extra = useMemo(() => {
+    const done = rounds.filter(hasResults);
+    const pts = (rec, r) => (typeof rec[r] === "number" ? rec[r] : 0);
+    const totals = drivers.map((d) => d.totalPoints || 0);
+    const leader = totals[0] || 0;
+    const rankIn = (list, v) => 1 + list.filter((x) => x > v).length;
+
+    let prev = null;
+    if (done.length >= 2) {
+      const before = done.slice(0, -1);
+      prev = drivers.map((d) => ({
+        total: before.reduce((sum, r) => sum + pts(d, r), 0),
+        raced: before.some((r) => d[r] !== undefined),
+      }));
+    }
+    const prevTotals = prev?.map((p) => p.total) || [];
+
+    const teamOf = {};
+    for (const r of done) {
+      for (const race of [grouped[r]?.sprintRace, grouped[r]?.mainRace]) {
+        for (const res of race?.raceResults || []) teamOf[safeName(res.driver)] = safeName(res.team);
+      }
+    }
+
+    return drivers.map((d, i) => ({
+      team: teamOf[d.driver] || null,
+      gap: i === 0 ? 0 : leader - totals[i],
+      change: prev && prev[i].raced ? rankIn(prevTotals, prev[i].total) - rankIn(totals, totals[i]) : null,
+    }));
+  }, [sortedDrivers]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const isFastest = (raceId, driver) =>
+    fastestLapData.some((lap) => lap.raceId === raceId && safeName(lap.driver) === driver);
 
   return (
-    <div className="table-container">
-      <table className="header-table">
-        {renderColGroup()}
+    <div className="table-container standings">
+      {/* One table: races scroll sideways, # / Driver (left) and Points (right) stay in view. */}
+      <div className="standings-scroll">
+        <table className="standings-table" style={{ "--race-count": rounds.length }}>
+          <colgroup>
+            <col className="col-pos" />
+            <col className="col-driver" />
+            {rounds.map((r) => (
+              <col key={r} className="col-race" />
+            ))}
+            <col className="col-points" />
+          </colgroup>
 
-        <thead>
-          <tr className="header-cols">
-            <th rowSpan={2} colSpan={2}>STB Championship</th>
-            <th colSpan={raceCount}>Season {season}</th>
-            <th rowSpan={2}>Tier {division}</th>
-          </tr>
-
-          <tr>
-            {sortedDrivers.raceNumbers?.map((round) => {
-              const grouped = sortedDrivers.groupedRaces?.[round];
-              const country = grouped?.mainRace?.track?.country || grouped?.sprintRace?.track?.country;
-              const trackId = grouped?.mainRace?.track?.id || grouped?.sprintRace?.track?.id;
-
-              return (
-                <th key={round}>
-                  <Link to={`/STB/Track/${encodeURIComponent(trackId)}`}>
-                    {country ? (
-                      <img
-                        src={`/flags/${country}.png`}
-                        alt={country}
-                        className="race-flag"
-                      />
-                    ) : (
-                      "N/A"
-                    )}
-                  </Link>
-                </th>
-              );
-            })}
-          </tr>
-
-          <tr className="header-cols">
-            <th>#</th>
-            <th>Driver</th>
-
-            {sortedDrivers.raceNumbers?.map((round) => {
-              const grouped = sortedDrivers.groupedRaces?.[round];
-              const raceId = grouped?.mainRace?.id || grouped?.sprintRace?.id;
-              const cc = grouped?.mainRace?.track?.countryCode || grouped?.sprintRace?.track?.countryCode;
-
-              return (
-                <th key={round}>
-                  <Link className="primary-link" to={`/STB/Race/${raceId}`}>
-                    {cc}
-                  </Link>
-                </th>
-              );
-            })}
-
-            <th>Points</th>
-          </tr>
-        </thead>
-      </table>
-
-      <div className="scrollable-wrapper">
-        <div className="scrollable-table">
-          <table className="scrollable">
-            {renderColGroup()}
-            <tbody>
-              {sortedDrivers.drivers?.map(({ driver, totalPoints, ...driversraces }, index) => (
-                <tr key={driver}>
-                  <td><strong>{index + 1}</strong></td>
-
-                  <td>
-                    <Link
-                      to={`/STB/Driver/${encodeURIComponent(driver)}`}
-                      className="primary-link"
-                    >
-                      {driver}
+          <thead>
+            <tr className="hr1">
+              <th rowSpan={2} colSpan={2} className="stick-left corner">STB Championship</th>
+              <th colSpan={rounds.length}>Season {season}</th>
+              <th rowSpan={2} className="stick-right corner">Tier {division}</th>
+            </tr>
+            <tr className="hr2">
+              {rounds.map((round) => {
+                const race = raceOf(round);
+                const country = race?.track?.country;
+                return (
+                  <th key={round} className={hasResults(round) ? "" : "is-upcoming"}>
+                    <Link to={`/STB/Track/${encodeURIComponent(race?.track?.id)}`}>
+                      {country ? <img src={`/flags/${country}.png`} alt={country} className="race-flag" /> : "N/A"}
                     </Link>
+                  </th>
+                );
+              })}
+            </tr>
+            <tr className="hr3">
+              <th className="stick-left col1">#</th>
+              <th className="stick-left col2">Driver</th>
+              {rounds.map((round) => {
+                const race = raceOf(round);
+                return (
+                  <th key={round} className={hasResults(round) ? "" : "is-upcoming"}>
+                    <Link className="primary-link" to={`/STB/Race/${race?.id}`}>
+                      {race?.track?.countryCode}
+                    </Link>
+                  </th>
+                );
+              })}
+              <th className="stick-right">Points</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {drivers.map(({ driver, totalPoints, ...perRound }, index) => {
+              const x = extra[index] || {};
+              return (
+                <tr key={driver}>
+                  <td className="stick-left col1 pos-cell">
+                    {index < 3 ? (
+                      <span className={`pos-badge pos-badge--p${index + 1}`}>{index + 1}</span>
+                    ) : (
+                      <strong>{index + 1}</strong>
+                    )}
+                    {x.change ? (
+                      <span className={`rank-change ${x.change > 0 ? "up" : "down"}`}>
+                        {x.change > 0 ? "▲" : "▼"}
+                        {Math.abs(x.change)}
+                      </span>
+                    ) : null}
                   </td>
 
-                  {sortedDrivers.raceNumbers?.map((round) => {
-                    const grouped = sortedDrivers.groupedRaces?.[round];
-                    const raceId = grouped?.mainRace?.id || grouped?.sprintRace?.id;
+                  <td className="stick-left col2 driver-cell">
+                    <span className="driver-name">
+                      {x.team && <span className="team-bar" style={{ background: teamColor(x.team) }} title={x.team} />}
+                      <Link to={`/STB/Driver/${encodeURIComponent(driver)}`} className="primary-link">
+                        {driver}
+                      </Link>
+                    </span>
+                  </td>
 
-                    const fastestLap = fastestLapData.some(
-                      (lap) => lap.raceId === raceId && safeName(lap.driver) === driver
-                    );
+                  {rounds.map((round) => {
+                    const race = raceOf(round);
+                    if (!hasResults(round)) return <td key={round} className="is-upcoming" />;
 
+                    const value = perRound[round];
                     const pos = sortedDrivers.racePositions?.[round]?.[driver];
-
-                    const bg =
-                      pos === 1 ? "rgb(255, 215, 0)" :
-                      pos === 2 ? "rgb(211, 211, 211)" :
-                      pos === 3 ? "rgb(165, 107, 49)" :
-                      "transparent";
-
-                    const textColor = fastestLap ? "rgba(225, 116, 255, 1)" : "white";
+                    const medal = value !== undefined && pos >= 1 && pos <= 3 ? ` medal medal--p${pos}` : "";
+                    const fl = isFastest(race?.id, driver) ? " is-fastest" : "";
 
                     return (
-                      <td key={round} style={{ backgroundColor: bg, color: textColor }}>
-                        {driversraces[round] === "DNF" ? (
-                          <Link to={`/STB/Race/${raceId}`} className="race-dnf">
-                            DNF
-                          </Link>
-                        ) : raceId ? (
-                          <Link to={`/STB/Race/${raceId}`} className="race-link">
-                            {driversraces[round] ?? "-"}
-                          </Link>
+                      <td key={round} className={`race-cell${medal}${fl}`}>
+                        {value === undefined ? (
+                          <span className="not-started">–</span>
+                        ) : value === "DNF" ? (
+                          <Link to={`/STB/Race/${race.id}`} className="race-dnf">DNF</Link>
                         ) : (
-                          driversraces[round] ?? "-"
+                          <Link to={`/STB/Race/${race.id}`} className="race-link">{value}</Link>
                         )}
                       </td>
                     );
                   })}
 
-                  <td><strong>{totalPoints}</strong></td>
+                  <td className="stick-right points-total">
+                    <strong>{totalPoints}</strong>
+                    {x.gap > 0 && <span className="gap">−{x.gap}</span>}
+                  </td>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      <div className="standings-legend">
+        <span><i className="sw sw--p1" />{t("championship.legend.win", "Win")}</span>
+        <span><i className="sw sw--p2" />{t("championship.legend.second", "2nd")}</span>
+        <span><i className="sw sw--p3" />{t("championship.legend.third", "3rd")}</span>
+        <span><i className="sw sw--fl" />{t("championship.legend.fastestLap", "Fastest lap")}</span>
+        <span><b className="race-dnf">DNF</b> {t("championship.legend.dnf", "Did not finish")}</span>
+        <span><b className="not-started">–</b> {t("championship.legend.notStarted", "Did not race")}</span>
+        <span><i className="sw sw--upcoming" />{t("championship.legend.upcoming", "No result yet")}</span>
+        <span><b className="gap">−12</b> {t("championship.legend.gap", "Points behind the leader")}</span>
       </div>
     </div>
   );

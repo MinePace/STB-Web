@@ -82,6 +82,16 @@
             "avgQuali": "Mejor media de clasificación",
             "posGained": "Más posiciones ganadas",
             "mostDnfs": "Más abandonos"
+        },
+        "legend": {
+            "win": "Victoria",
+            "second": "2.º",
+            "third": "3.º",
+            "fastestLap": "Vuelta rápida",
+            "dnf": "No terminó",
+            "notStarted": "No corrió",
+            "upcoming": "Aún sin resultado",
+            "gap": "Puntos por detrás del líder"
         }
     },
     "driver": {

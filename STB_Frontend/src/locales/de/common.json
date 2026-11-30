@@ -82,6 +82,16 @@
             "avgQuali": "Bester Qualifying-Schnitt",
             "posGained": "Meiste gewonnene Plätze",
             "mostDnfs": "Meiste Ausfälle"
+        },
+        "legend": {
+            "win": "Sieg",
+            "second": "2.",
+            "third": "3.",
+            "fastestLap": "Schnellste Runde",
+            "dnf": "Ausgefallen",
+            "notStarted": "Nicht gestartet",
+            "upcoming": "Noch kein Ergebnis",
+            "gap": "Punkte hinter dem Führenden"
         }
     },
     "driver": {
