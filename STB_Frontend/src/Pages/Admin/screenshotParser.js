@@ -5,7 +5,7 @@
 //   POS  [flag] [clan icon] [platform icon] DRIVER  | TEAM  GRID STOPS BEST TIME PTS
 
 // Common OCR mix-ups, applied to both sides before comparing names.
-const OCR_FOLD = { 0: "o", 1: "l", i: "l", 5: "s", 8: "b", 3: "e", 4: "a", 7: "t", "|": "l" };
+const OCR_FOLD = { 0: "o", 1: "l", i: "l", 5: "s", 8: "b", 3: "e", 4: "a", 7: "t", 2: "z", "|": "l" };
 
 export function normalizeName(s) {
   return String(s || "")
@@ -111,12 +111,35 @@ function prepareTeams(names) {
   return [...byTrim.values()].map((name) => ({ name, forms: [{ n: normalizeName(name), factor: 1 }], contain: true }));
 }
 
-function scoreChunk(chunkNorm, cand) {
+// The in-game name often differs from the league name by a clan tag in front
+// ("EVR_HalfSnow", "[TDR] LubickZ", "(UFRT)Trysmetic") or extra digits at the end
+// ("GinjaNinja09994"). Besides the full text, also compare those cleaned forms (slightly penalised).
+const TAG_RE = /^\s*(?:[\[({]?[A-Za-z0-9]{2,6}[\])}]\s*|[A-Za-z0-9]{2,5}_(?=[A-Za-z]))/;
+const TRAILING_DIGITS_RE = /[_\-]?[0-9oO]?[0-9]{2,}[0-9oOsSzZ]*$/;
+export function screenNameForms(raw) {
+  const text = String(raw || "").trim();
+  const noTag = text.replace(TAG_RE, "");
+  const forms = [{ n: normalizeName(text), factor: 1 }];
+  const add = (t, factor) => {
+    const n = normalizeName(t);
+    if (n.length >= 4 && !forms.some((f) => f.n === n)) forms.push({ n, factor });
+  };
+  add(noTag, 0.95);
+  add(text.replace(TRAILING_DIGITS_RE, ""), 0.93);
+  add(noTag.replace(TRAILING_DIGITS_RE, ""), 0.9);
+  return forms;
+}
+
+function scoreChunk(chunkForms, cand) {
   let best = 0;
-  for (const f of cand.forms) {
-    let s = normSimilarity(chunkNorm, f.n) * f.factor;
-    if (cand.contain && f.n.length >= 4 && chunkNorm.includes(f.n)) s = Math.max(s, 0.9 + f.n.length / 1000);
-    if (s > best) best = s;
+  for (const c of chunkForms) {
+    for (const f of cand.forms) {
+      let s = normSimilarity(c.n, f.n) * f.factor * c.factor;
+      if (cand.contain && f.n.length >= 4 && c.n.includes(f.n)) s = Math.max(s, (0.9 + f.n.length / 1000) * c.factor);
+      // Longer league name at the start of the screen name ("GinjaNinja" in "GinjaNinja09994" read as "GinjaNinjaosss4").
+      else if (!cand.contain && f.n.length >= 6 && c.n.startsWith(f.n)) s = Math.max(s, 0.86 * f.factor * c.factor);
+      if (s > best) best = s;
+    }
   }
   return best;
 }
@@ -127,10 +150,11 @@ function bestMatch(words, cands, from = 0, to = words.length) {
   const bestPerName = new Map();
   for (let i = from; i < to; i++) {
     for (let len = 1; len <= 3 && i + len <= to; len++) {
-      const chunk = normalizeName(words.slice(i, i + len).join(""));
-      if (chunk.length < 2) continue;
+      const raw = words.slice(i, i + len).join(" ");
+      if (normalizeName(raw).length < 2) continue;
+      const chunkForms = cands.length && cands[0].contain ? [{ n: normalizeName(raw), factor: 1 }] : screenNameForms(raw);
       for (const cand of cands) {
-        const score = scoreChunk(chunk, cand);
+        const score = scoreChunk(chunkForms, cand);
         const prev = bestPerName.get(cand.name);
         if (!prev || score > prev.score) bestPerName.set(cand.name, { name: cand.name, score, start: i, end: i + len });
       }
@@ -297,11 +321,21 @@ function rowQuality(r) {
 }
 
 function finalize(parsed, unmatchedLines) {
-  // One row per position: keep the best reading.
+  // One row per position: keep the best reading, and fill what it missed from the other reading
+  // (a row on two screenshots: best lap or grid can be readable on only one of them).
   const byPos = new Map();
   for (const r of parsed) {
     const prev = byPos.get(r.position);
-    if (!prev || rowQuality(r) > rowQuality(prev)) byPos.set(r.position, r);
+    if (!prev) {
+      byPos.set(r.position, r);
+      continue;
+    }
+    const [keep, other] = rowQuality(r) > rowQuality(prev) ? [r, prev] : [prev, r];
+    if (!keep.bestLap && other.bestLap) Object.assign(keep, { bestLap: other.bestLap, bestLapSeconds: other.bestLapSeconds });
+    if (keep.grid == null && other.grid != null) keep.grid = other.grid;
+    if (!keep.raceTime && !keep.dnf && (other.raceTime || other.dnf)) Object.assign(keep, { raceTime: other.raceTime, dnf: other.dnf });
+    if (!keep.teamFound && other.teamFound) Object.assign(keep, { team: other.team, teamFound: true });
+    byPos.set(r.position, keep);
   }
   const rows = [...byPos.values()].sort((a, b) => a.position - b.position);
 
@@ -328,11 +362,32 @@ function finalize(parsed, unmatchedLines) {
   return { rows, fastestLapPosition: fastest ? fastest.position : null, unmatchedLines };
 }
 
-/** Combine the results of several screenshots of the same race (overlapping positions are fine). */
+// Same person in two screenshots? Database match, or (almost) the same text read from the screen.
+function sameDriver(a, b) {
+  if (!a.driver || !b.driver) return false;
+  if (a.driverFound && b.driverFound) return a.driver === b.driver;
+  return similarity(a.driver, b.driver) >= 0.8;
+}
+
+/**
+ * Combine the results of several screenshots of the same race (overlapping positions are fine).
+ * Later screenshots are lined up with the earlier ones on the drivers that appear in both;
+ * only without any overlap the positions read from the screen are used as they are.
+ */
 export function mergeResults(results) {
-  const all = results.flatMap((r) => r.rows.map((row) => ({ ...row })));
-  const unmatched = results.flatMap((r) => r.unmatchedLines);
-  return finalize(all, unmatched);
+  const merged = [];
+  for (const res of results) {
+    const rows = res.rows.map((row) => ({ ...row }));
+    const votes = new Map();
+    for (const r of rows) {
+      const m = merged.find((x) => sameDriver(x, r));
+      if (m) votes.set(m.position - r.position, (votes.get(m.position - r.position) || 0) + 1);
+    }
+    const [shift] = [...votes.entries()].sort((a, b) => b[1] - a[1])[0] || [0];
+    for (const r of rows) r.position += shift;
+    merged.push(...rows);
+  }
+  return finalize(merged, results.flatMap((r) => r.unmatchedLines));
 }
 
 // =====================================================================
@@ -394,6 +449,8 @@ export function parseLapCell(text) {
   if (m) return `${m[1]}:${m[2]}.${m[3]}`;
   m = t.match(/([12])(\d{2})[.,](\d{3})/);
   if (m && Number(m[2]) < 60) return `${m[1]}:${m[2]}.${m[3]}`;
+  m = t.match(/(?:^|\D)([12])([0-5]\d)(\d{3})(?=\D|$)/); // "121910": colon and dot both lost
+  if (m) return `${m[1]}:${m[2]}.${m[3]}`;
   return null;
 }
 
@@ -457,11 +514,15 @@ export function parseResultsOcr(ocr, opts = {}) {
 
   for (const line of lines.slice(header.index + 1)) {
     const cell = {};
+    const tableLeft = starts[0].start - width * 0.02;
+    let y = null;
     for (const w of line.words) {
-      let key = null;
+      // Left of the table (winner photo, "Race Director" panel): not part of any column.
+      if (w.bbox.x0 < tableLeft) continue;
+      let key = starts[0].key;
       for (const s of starts) if (w.bbox.x0 >= s.start) key = s.key;
-      if (!key) key = starts[0].key;
       (cell[key] ||= []).push(w.text);
+      if (w.bbox.y0 != null) y = y == null ? (w.bbox.y0 + (w.bbox.y1 ?? w.bbox.y0)) / 2 : y;
     }
     const join = (k) => (cell[k] || []).join(" ");
 
@@ -503,24 +564,36 @@ export function parseResultsOcr(ocr, opts = {}) {
       raceTime: time && !time.dnf ? time.value : "",
       dnf: !!time?.dnf,
       raw: line.text,
+      y,
     });
   }
 
-  // Repair positions: they must count up by one; fill misreads from the neighbours.
-  for (let i = 0; i < parsed.length; i++) {
-    const prev = parsed[i - 1]?.position;
-    const p = parsed[i].position;
-    if (prev && (!p || p <= prev || p > prev + 3)) parsed[i].position = prev + 1;
-  }
-  for (let i = parsed.length - 2; i >= 0; i--) {
-    const next = parsed[i + 1].position;
-    if (!parsed[i].position && next) parsed[i].position = next - 1;
-  }
-  let n = 1;
-  for (const r of parsed) {
-    if (!r.position || r.position < 1) r.position = n;
-    n = r.position + 1;
-  }
+  assignPositions(parsed);
+  return finalize(parsed.map(({ y, ...r }) => r), unmatchedLines);
+}
 
-  return finalize(parsed, unmatchedLines);
+/**
+ * Rows on one screenshot are consecutive positions. Work out the row number of each line
+ * (from its height on the screen when known, else its order) and let every readable
+ * position vote for "position = row + offset". One misread number can't shift the rest.
+ */
+export function assignPositions(parsed) {
+  if (!parsed.length) return;
+  const ys = parsed.map((r) => r.y);
+  let index = parsed.map((_, i) => i);
+  if (ys.every((v) => v != null) && parsed.length >= 2) {
+    const gaps = ys.slice(1).map((v, i) => v - ys[i]).filter((g) => g > 0).sort((a, b) => a - b);
+    const pitch = gaps[Math.floor(gaps.length / 2)];
+    if (pitch > 0) index = ys.map((v) => Math.round((v - ys[0]) / pitch));
+  }
+  const votes = new Map();
+  parsed.forEach((r, i) => {
+    if (r.position >= 1 && r.position <= 22) {
+      const off = r.position - index[i];
+      votes.set(off, (votes.get(off) || 0) + 1);
+    }
+  });
+  const ranked = [...votes.entries()].sort((a, b) => b[1] - a[1] || a[0] - b[0]);
+  const offset = ranked.length ? ranked[0][0] : 1;
+  parsed.forEach((r, i) => (r.position = index[i] + Math.max(1, offset)));
 }

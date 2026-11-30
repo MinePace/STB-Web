@@ -7,6 +7,14 @@ Werkwijze: wijzigingen gaan eerst naar branch `dev` (testsite), na akkoord naar 
 
 ## [Unreleased] (op `dev`)
 
+### Verbeterd (admin: screenshot uitlezen)
+- **Volgorde klopt nu ook bij een verkeerd gelezen positie**: de positie per rij wordt bepaald uit de hoogte op het scherm, en alle gelezen positienummers samen bepalen het startnummer (één misser verschuift de rest niet meer).
+- **Twee screenshots worden aan elkaar gekoppeld op de coureurs die op beide staan**, niet meer alleen op de gelezen nummers. Ontbrekende velden (bv. de beste ronde) worden uit de andere screenshot aangevuld.
+- Tekst links van de tabel (winnaarsfoto, "Race Director") telt niet meer mee als positie.
+- **Namen met clantag of extra cijfers** worden herkend: `EVR_HalfSnow` → HalfSnow, `[TDR] LubickZ` → LubickZ, `GinjaNinja09994` → GinjaNinja.
+- **Paarse snelste ronde** wordt gelezen (voorbewerking kijkt naar het helderste kleurkanaal en apart naar paars); "121910" wordt 1:21.910.
+- Test met echte F1 25-screenshots (Monza, S32) toegevoegd: `node --test STB_Frontend/src/Pages/Admin/screenshotParser.test.mjs`.
+
 ### Veranderd (admin)
 - Racepagina **📸 Screenshot + post to Discord** en kampioenschap **Download + post to Discord**: de afbeelding gaat naar de API, die hem opslaat én zelf in het Discord-kanaal van de tier zet (opnieuw uploaden van dezelfde ronde werkt het bericht bij). Na afloop staat naast de knop of het gelukt is. De website roept de bot niet meer aan op `localhost:3000`, dus het werkt zonder dat de bot op een eigen computer draait.
 - Niet-admins downloaden alleen de afbeelding (er wordt niets meer geüpload).

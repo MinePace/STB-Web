@@ -42,6 +42,8 @@ function preprocess(url) {
       const px = d.data;
       const w = c.width;
       const gray = new Uint8ClampedArray(w);
+      const bright = new Uint8ClampedArray(w); // brightest colour channel: coloured text stays visible
+      const purple = new Uint8Array(w); // fastest lap is purple and darker than the other text
       const hist = new Uint32Array(256);
       for (let y = 0; y < c.height; y++) {
         hist.fill(0);
@@ -49,6 +51,8 @@ function preprocess(url) {
           const i = (y * w + x) * 4;
           const g = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
           gray[x] = g;
+          bright[x] = Math.max(px[i], px[i + 1], px[i + 2]);
+          purple[x] = px[i] > 95 && px[i + 2] > 105 && px[i + 1] < Math.min(px[i], px[i + 2]) - 35 ? 1 : 0;
           hist[gray[x]]++;
         }
         // Median brightness of this pixel row = its background.
@@ -57,7 +61,7 @@ function preprocess(url) {
         const brightRow = median > 128;
         for (let x = 0; x < w; x++) {
           const i = (y * w + x) * 4;
-          const isText = brightRow ? gray[x] < median - 60 : gray[x] > 140;
+          const isText = brightRow ? gray[x] < median - 60 : bright[x] > 140 || purple[x] === 1;
           px[i] = px[i + 1] = px[i + 2] = isText ? 0 : 255;
         }
       }
